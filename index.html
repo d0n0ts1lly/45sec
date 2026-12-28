@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>45 секунд — судья</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin">
+  <header>
+    <h1><span>45</span> секунд</h1>
+    <a id="openScreen" class="btn" href="screen.html" target="screen45">🖥 Экран для игроков</a>
+  </header>
+
+  <section id="setup">
+    <div class="row">
+      <label>Игрок 1<input id="name0" value="Игрок 1" maxlength="20"></label>
+      <label>Игрок 2<input id="name1" value="Игрок 2" maxlength="20"></label>
+      <label>Секунд<input id="seconds" type="number" value="45" min="10" max="600"></label>
+      <label>Штраф за скип<input id="penalty" type="number" value="3" min="0" max="60"></label>
+      <label>Начинает<select id="first"><option value="0">Игрок 1</option><option value="1">Игрок 2</option></select></label>
+    </div>
+    <h2>Выберите тему</h2>
+    <div id="themes"></div>
+    <label class="custom">➕ Своя тема из картинок (имя файла = ответ)
+      <input id="files" type="file" accept="image/*" multiple>
+    </label>
+  </section>
+
+  <section id="game" hidden>
+    <div id="board"></div>
+    <div id="answerBox">Ответ: <b id="answer"></b></div>
+    <div class="controls">
+      <button id="start" class="btn primary">▶ Старт <kbd>Enter</kbd></button>
+      <button id="correct" class="btn good">✔ Засчитать <kbd>Пробел</kbd></button>
+      <button id="skip" class="btn bad">⏭ Скип <kbd>S</kbd></button>
+      <button id="pause" class="btn">⏸ Пауза <kbd>P</kbd></button>
+      <button id="undo" class="btn">↩ Отменить <kbd>Z</kbd></button>
+      <button id="swap" class="btn">🔁 Другая карточка</button>
+      <button id="quit" class="btn">✖ К темам</button>
+    </div>
+  </section>
+
+  <script src="themes.js"></script>
+  <script src="view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

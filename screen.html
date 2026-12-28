@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>45 секунд — экран игроков</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="screen">
+  <div id="board"><p class="wait">Ждём судью…</p></div>
+  <script src="view.js"></script>
+  <script>
+    // Получает состояние из окна судьи (тот же браузер). Ответ сюда не выводится.
+    const channel = new BroadcastChannel('45sec');
+    let state = null;
+    channel.onmessage = e => { if (e.data.type === 'state') state = e.data.state; };
+    channel.postMessage({ type: 'hello' });
+    (function loop() {
+      if (state) renderBoard(document.getElementById('board'), state);
+      requestAnimationFrame(loop);
+    })();
+    document.addEventListener('dblclick', () => document.documentElement.requestFullscreen());
+  </script>
+</body>
+</html>
