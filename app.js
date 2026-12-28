@@ -262,6 +262,12 @@ setInterval(() => {
     settle();
     finish();
     send();
+    render();
   }
+}, 100);
+
+// табло перерисовывается каждый кадр, так же как на экране игроков
+(function loop() {
   render();
-}, 50);
+  requestAnimationFrame(loop);
+})();
