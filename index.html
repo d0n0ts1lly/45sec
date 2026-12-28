@@ -9,8 +9,22 @@
 <body class="admin">
   <header>
     <h1><span>45</span> секунд</h1>
-    <a id="openScreen" class="btn" href="screen.html" target="screen45">🖥 Экран для игроков</a>
+    <span id="conn"></span>
   </header>
+
+  <details id="share" open>
+    <summary>🖥 Экран для игроков: ссылка и QR</summary>
+    <div class="share">
+      <div id="qr"></div>
+      <div>
+        <p>Откройте на телевизоре, ноутбуке или телефоне игроков:</p>
+        <input id="link" readonly>
+        <p><button id="copy" class="btn">Копировать</button>
+          <a id="openScreen" class="btn" target="_blank">Открыть здесь</a></p>
+        <p>Или зайдите на screen.html и введите код <b id="code"></b></p>
+      </div>
+    </div>
+  </details>
 
   <section id="setup">
     <div class="row">
@@ -41,6 +55,10 @@
     </div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="net.js"></script>
+  <script src="animals.js"></script>
   <script src="themes.js"></script>
   <script src="view.js"></script>
   <script src="app.js"></script>

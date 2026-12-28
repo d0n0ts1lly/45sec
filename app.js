@@ -1,6 +1,5 @@
 // Окно судьи: хранит состояние игры и рассылает его на экран игроков.
 const $ = id => document.getElementById(id);
-const channel = new BroadcastChannel('45sec');
 let state = null;
 let deck = [];
 let allCards = [];
@@ -24,8 +23,30 @@ function draw() {
   return card;
 }
 
-const send = () => channel.postMessage({ type: 'state', state });
-channel.onmessage = e => { if (e.data.type === 'hello' && state) send(); };
+let room = null;
+try { room = localStorage.getItem('45sec-room'); } catch {}
+if (!room) {
+  room = newRoomCode();
+  try { localStorage.setItem('45sec-room', room); } catch {}
+}
+const screenUrl = new URL(`screen.html?room=${room}`, location.href).href;
+let screenSeen = 0;
+let online = false;
+
+// на экран уходит остаток времени (часы устройств могут расходиться) и никогда не уходит ответ
+function send() {
+  if (!state) return publish({ state: null });
+  const { a, ...card } = state.card;
+  publish({ state: {
+    ...state,
+    card,
+    left: [timeLeft(state, 0), timeLeft(state, 1)],
+    runningSince: state.phase === 'play',
+    flash: state.flash && state.flash.until > Date.now() ? { text: state.flash.text, ms: state.flash.until - Date.now() } : null,
+  } });
+}
+
+const publish = connectRoom(room, 'judge', () => { screenSeen = Date.now(); send(); }, ok => { online = ok; });
 
 function update() {
   send();
@@ -59,6 +80,7 @@ function startRound(theme) {
     phase: 'ready', runningSince: null, card: draw(), winner: null, flash: null,
   };
   $('setup').hidden = true;
+  $('share').open = false;
   $('game').hidden = false;
   update();
 }
@@ -160,11 +182,18 @@ function themeButton(theme) {
 THEMES.forEach(t => $('themes').append(themeButton(t)));
 
 $('files').onchange = async e => {
-  const cards = await Promise.all([...e.target.files].map(file => new Promise(resolve => {
-    const reader = new FileReader();
-    reader.onload = () => resolve({ a: file.name.replace(/\.[^.]+$/, ''), img: reader.result });
-    reader.readAsDataURL(file);
-  })));
+  const cards = await Promise.all([...e.target.files].map(async file => {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 700 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return { a: file.name.replace(/\.[^.]+$/, ''), img: canvas.toDataURL('image/jpeg', 0.8) };
+  }));
   if (cards.length) startRound({ name: 'Своя тема', hint: 'Что на картинке?', cards });
   e.target.value = '';
 };
@@ -176,6 +205,7 @@ $('files').onchange = async e => {
 $('quit').onclick = () => {
   if (state.phase !== 'over' && !confirm('Прервать раунд?')) return;
   state = null;
+  send();
   $('game').hidden = true;
   $('setup').hidden = false;
 };
@@ -188,12 +218,30 @@ document.addEventListener('keydown', e => {
   act(name);
 });
 
-$('openScreen').onclick = e => {
-  e.preventDefault();
-  window.open('screen.html', 'screen45', 'popup,width=1000,height=700');
+$('openScreen').href = screenUrl;
+$('link').value = screenUrl;
+$('code').textContent = room;
+const qr = qrcode(0, 'M');
+qr.addData(screenUrl);
+qr.make();
+$('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+$('copy').onclick = async () => {
+  await navigator.clipboard.writeText(screenUrl);
+  $('copy').textContent = '✔ Скопировано';
+  setTimeout(() => { $('copy').textContent = 'Копировать'; }, 1500);
 };
 
+// телефон судьи не должен засыпать посреди раунда
+const keepAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+document.addEventListener('click', keepAwake, { once: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); send(); } });
+
+// регулярная отправка: держит экран в синхроне и переживает обрывы связи
+setInterval(send, 700);
+
 setInterval(() => {
+  const linked = Date.now() - screenSeen < 5000;
+  $('conn').textContent = !online ? '🔴 нет связи с сервером' : linked ? '🟢 экран подключён' : '🟡 экран не подключён';
   if (!state) return;
   if (state.phase === 'play' && timeLeft(state, state.turn) <= 0) {
     settle();
