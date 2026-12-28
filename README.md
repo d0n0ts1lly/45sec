@@ -21,4 +21,4 @@
 ## Свои темы
 Либо загрузите картинки прямо на странице (имя файла = ответ), либо допишите тему в `themes.js`.
 
-Иконки: [Simple Icons](https://simpleicons.org), флаги: [flagcdn.com](https://flagcdn.com), фото животных: Wikimedia Commons. Нужен интернет.
+Иконки: [Simple Icons](https://simpleicons.org), флаги: [flagcdn.com](https://flagcdn.com), фото и иллюстрации: Wikimedia Commons, эмблемы клубов: [football-logos](https://github.com/luukhopman/football-logos). Нужен интернет.
