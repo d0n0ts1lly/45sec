@@ -42,9 +42,19 @@ function renderBoard(root, s) {
   root.querySelector('.card').classList.toggle('blur', s.phase === 'paused' && document.body.classList.contains('screen'));
   root.querySelector('.card').hidden = !card;
 
-  set(root.querySelector('.status'),
-    s.phase === 'ready' ? `Приготовились! Начинает ${s.names[s.turn]}`
-    : s.phase === 'paused' ? 'Пауза'
-    : s.phase === 'over' ? `🏆 Побеждает ${s.names[s.winner]}!`
-    : s.flash && Date.now() < s.flash.until ? s.flash.text : '');
+  const why = s.outOfCards ? 'Карточки кончились. ' : '';
+  const [icon, message] =
+    s.phase === 'ready' ? ['', `Приготовились! Начинает ${s.names[s.turn]}`]
+    : s.phase === 'paused' ? ['pause', 'Пауза']
+    : s.phase !== 'over' ? (s.flash && Date.now() < s.flash.until ? [s.flash.icon, s.flash.text] : ['', ''])
+    : s.winner === null ? ['handshake', `${why}Ничья!`]
+    : ['trophy', `${why}Побеждает ${s.names[s.winner]}!`];
+  const status = root.querySelector('.status');
+  if (status.dataset.key !== icon + message) {
+    status.dataset.key = icon + message;
+    const i = document.createElement('i');
+    i.className = `fa-solid fa-${icon}`;
+    // имена игроков вставляются только как текст
+    status.replaceChildren(...(icon ? [i, ' '] : []), message);
+  }
 }

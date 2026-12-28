@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>45 секунд — судья</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body class="admin">
   <header>
     <h1><span>45</span> секунд</h1>
-    <span id="conn"></span>
+    <span id="conn"><i class="fa-solid fa-circle"></i> <span id="connText"></span></span>
   </header>
 
   <details id="share" open>
-    <summary>🖥 Экран для игроков: ссылка и QR</summary>
+    <summary><i class="fa-solid fa-display"></i> Экран для игроков: ссылка и QR</summary>
     <div class="share">
       <div id="qr"></div>
       <div>
         <p>Откройте на телевизоре, ноутбуке или телефоне игроков:</p>
         <input id="link" readonly>
-        <p><button id="copy" class="btn">Копировать</button>
-          <a id="openScreen" class="btn" target="_blank">Открыть здесь</a></p>
+        <p><button id="copy" class="btn"><i class="fa-solid fa-copy"></i> <span id="copyText">Копировать</span></button>
+          <a id="openScreen" class="btn" target="_blank"><i class="fa-solid fa-up-right-from-square"></i> Открыть здесь</a></p>
         <p>Или зайдите на screen.html и введите код <b id="code"></b></p>
       </div>
     </div>
@@ -36,7 +37,7 @@
     </div>
     <h2>Выберите тему</h2>
     <div id="themes"></div>
-    <label class="custom">➕ Своя тема из картинок (имя файла = ответ)
+    <label class="custom"><span><i class="fa-solid fa-plus"></i> Своя тема из картинок (имя файла = ответ)</span>
       <input id="files" type="file" accept="image/*" multiple>
     </label>
   </section>
@@ -45,22 +46,22 @@
     <div id="board"></div>
     <div id="answerBox">Ответ: <b id="answer"></b></div>
     <div class="controls">
-      <button id="start" class="btn primary">▶ Старт <kbd>Enter</kbd></button>
-      <button id="correct" class="btn good">✔ Засчитать <kbd>Пробел</kbd></button>
-      <button id="skip" class="btn bad">⏭ Скип <kbd>S</kbd></button>
-      <button id="pause" class="btn">⏸ Пауза <kbd>P</kbd></button>
-      <button id="undo" class="btn">↩ Отменить <kbd>Z</kbd></button>
-      <button id="swap" class="btn">🔁 Другая карточка</button>
-      <button id="quit" class="btn">✖ К темам</button>
+      <button id="start" class="btn primary"><i class="fa-solid fa-play"></i> <span id="startText">Старт</span> <kbd>Enter</kbd></button>
+      <button id="correct" class="btn good"><i class="fa-solid fa-check"></i> Засчитать <kbd>Пробел</kbd></button>
+      <button id="skip" class="btn bad"><i class="fa-solid fa-forward"></i> Скип <kbd>S</kbd></button>
+      <button id="pause" class="btn"><i class="fa-solid fa-pause"></i> Пауза <kbd>P</kbd></button>
+      <button id="undo" class="btn"><i class="fa-solid fa-rotate-left"></i> Отменить <kbd>Z</kbd></button>
+      <button id="swap" class="btn"><i class="fa-solid fa-shuffle"></i> Другая карточка</button>
+      <button id="quit" class="btn"><i class="fa-solid fa-xmark"></i> К темам</button>
     </div>
   </section>
 
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="net.js?v=2"></script>
-  <script src="animals.js?v=2"></script>
-  <script src="themes.js?v=2"></script>
-  <script src="view.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="net.js?v=3"></script>
+  <script src="animals.js?v=3"></script>
+  <script src="themes.js?v=3"></script>
+  <script src="view.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

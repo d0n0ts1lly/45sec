@@ -16,7 +16,6 @@ const shuffle = list => {
 };
 
 function draw() {
-  if (!deck.length) deck = shuffle(allCards);
   const card = deck.pop();
   const next = deck[deck.length - 1];
   if (next?.img) new Image().src = next.img; // подгружаем заранее
@@ -42,7 +41,7 @@ function send() {
     card,
     left: [timeLeft(state, 0), timeLeft(state, 1)],
     runningSince: state.phase === 'play',
-    flash: state.flash && state.flash.until > Date.now() ? { text: state.flash.text, ms: state.flash.until - Date.now() } : null,
+    flash: state.flash && state.flash.until > Date.now() ? { icon: state.flash.icon, text: state.flash.text, ms: state.flash.until - Date.now() } : null,
   } });
 }
 
@@ -60,7 +59,7 @@ function render() {
   $('answerBox').hidden = state.phase === 'over';
   $('answer').textContent = state.card.a;
   $('start').hidden = !(state.phase === 'ready' || state.phase === 'paused');
-  $('start').firstChild.textContent = state.phase === 'paused' ? '▶ Продолжить ' : '▶ Старт ';
+  $('startText').textContent = state.phase === 'paused' ? 'Продолжить' : 'Старт';
   $('correct').disabled = $('skip').disabled = $('pause').disabled = !live;
   $('undo').disabled = !history.length;
   $('swap').disabled = state.phase === 'over';
@@ -92,15 +91,29 @@ function settle() {
   state.runningSince = Date.now();
 }
 
-function finish() {
-  state.winner = 1 - state.turn;
+// без аргумента — у активного игрока вышло время
+function finish(winner = 1 - state.turn) {
+  state.winner = winner;
   state.phase = 'over';
   state.runningSince = null;
   beep(180, 0.9);
 }
 
+// карточки кончились: побеждает тот, у кого осталось больше времени (null — ничья)
+function finishByTime() {
+  settle();
+  const [a, b] = state.left;
+  state.outOfCards = true;
+  finish(a === b ? null : a > b ? 0 : 1);
+}
+
+function nextCard() {
+  if (deck.length) state.card = draw();
+  else finishByTime();
+}
+
 const snapshot = () => history.push({ left: [...state.left], turn: state.turn, card: state.card });
-const flash = text => { state.flash = { text, until: Date.now() + 1200 }; };
+const flash = (icon, text) => { state.flash = { icon, text, until: Date.now() + 1200 }; };
 
 const actions = {
   start() {
@@ -119,10 +132,10 @@ const actions = {
     settle();
     if (state.left[state.turn] <= 0) return finish();
     snapshot();
-    flash(`✔ ${state.card.a}`);
+    flash('check', state.card.a);
     state.turn = 1 - state.turn;
-    state.card = draw();
     beep(880, 0.12);
+    nextCard();
   },
   skip() {
     if (state?.phase !== 'play') return;
@@ -130,21 +143,21 @@ const actions = {
     snapshot();
     state.left[state.turn] = Math.max(0, state.left[state.turn] - penalty * 1000);
     if (state.left[state.turn] <= 0) return finish();
-    flash(`⏭ −${penalty} сек · это был(а) ${state.card.a}`);
-    state.card = draw();
+    flash('forward', `−${penalty} сек · это был(а) ${state.card.a}`);
     beep(300, 0.2);
+    nextCard();
   },
   // отмена ошибочного нажатия: возвращаем ход, время и карточку, ставим паузу
   undo() {
     const last = history.pop();
     if (!last) return;
-    deck.push(state.card);
-    Object.assign(state, last, { phase: 'paused', runningSince: null, winner: null, flash: null });
+    if (state.card !== last.card) deck.push(state.card);
+    Object.assign(state, last, { phase: 'paused', runningSince: null, winner: null, flash: null, outOfCards: false });
   },
   // картинка не загрузилась или вопрос неудачный: замена без штрафа
   swap() {
     if (!state || state.phase === 'over') return;
-    state.card = draw();
+    nextCard();
   },
 };
 
@@ -170,8 +183,8 @@ function beep(freq, length) {
 function themeButton(theme) {
   const button = document.createElement('button');
   button.className = 'themeBtn';
-  const icon = document.createElement('span');
-  icon.textContent = theme.icon;
+  const icon = document.createElement('i');
+  icon.className = `fa-solid fa-${theme.icon}`;
   const count = document.createElement('small');
   count.textContent = `${theme.cards.length} карточек`;
   button.append(icon, theme.name, count);
@@ -227,8 +240,8 @@ qr.make();
 $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 $('copy').onclick = async () => {
   await navigator.clipboard.writeText(screenUrl);
-  $('copy').textContent = '✔ Скопировано';
-  setTimeout(() => { $('copy').textContent = 'Копировать'; }, 1500);
+  $('copyText').textContent = 'Скопировано';
+  setTimeout(() => { $('copyText').textContent = 'Копировать'; }, 1500);
 };
 
 // телефон судьи не должен засыпать посреди раунда
@@ -241,7 +254,8 @@ setInterval(send, 700);
 
 setInterval(() => {
   const linked = Date.now() - screenSeen < 5000;
-  $('conn').textContent = !online ? '🔴 нет связи с сервером' : linked ? '🟢 экран подключён' : '🟡 экран не подключён';
+  $('conn').dataset.status = !online ? 'off' : linked ? 'on' : 'wait';
+  $('connText').textContent = !online ? 'нет связи с сервером' : linked ? 'экран подключён' : 'экран не подключён';
   if (!state) return;
   if (state.phase === 'play' && timeLeft(state, state.turn) <= 0) {
     settle();
