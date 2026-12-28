@@ -77,3 +77,9 @@ input:focus-visible, select:focus-visible { outline: 2px solid #ffd23f; outline-
 #conn i { font-size: 11px; vertical-align: 1px; color: #ffd23f; }
 #conn[data-status=on] i { color: #2fd17a; }
 #conn[data-status=off] i { color: #ff5a6e; }
+
+.player { position: relative; }
+.player.penalized { border-color: #ff5a6e; animation: shake .4s; }
+.player.penalized::after { content: attr(data-penalty); position: absolute; right: 12px; top: 8px; font-size: clamp(24px, 4vw, 56px); font-weight: 800; color: #ff5a6e; animation: rise 1.2s forwards; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes rise { 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }

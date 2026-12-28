@@ -24,6 +24,9 @@ function renderBoard(root, s) {
     set(el.querySelector('.time'), (Math.ceil(ms / 100) / 10).toFixed(1));
     el.classList.toggle('active', s.phase !== 'over' && s.turn === i);
     el.classList.toggle('low', ms <= 10000);
+    const hit = s.flash?.penalty && s.flash.player === i && Date.now() < s.flash.until;
+    if (hit) el.dataset.penalty = `−${s.flash.penalty}`;
+    el.classList.toggle('penalized', !!hit);
     el.classList.toggle('winner', s.phase === 'over' && s.winner === i);
   });
 

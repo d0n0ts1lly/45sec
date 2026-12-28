@@ -41,7 +41,7 @@ function send() {
     card,
     left: [timeLeft(state, 0), timeLeft(state, 1)],
     runningSince: state.phase === 'play',
-    flash: state.flash && state.flash.until > Date.now() ? { icon: state.flash.icon, text: state.flash.text, ms: state.flash.until - Date.now() } : null,
+    flash: state.flash && state.flash.until > Date.now() ? { icon: state.flash.icon, text: state.flash.text, player: state.flash.player, penalty: state.flash.penalty, ms: state.flash.until - Date.now() } : null,
   } });
 }
 
@@ -113,7 +113,7 @@ function nextCard() {
 }
 
 const snapshot = () => history.push({ left: [...state.left], turn: state.turn, card: state.card });
-const flash = (icon, text) => { state.flash = { icon, text, until: Date.now() + 1200 }; };
+const flash = (icon, text) => { state.flash = { icon, text, player: state.turn, until: Date.now() + 1200 }; };
 
 const actions = {
   start() {
@@ -144,6 +144,7 @@ const actions = {
     state.left[state.turn] = Math.max(0, state.left[state.turn] - penalty * 1000);
     if (state.left[state.turn] <= 0) return finish();
     flash('forward', `−${penalty} сек · это был(а) ${state.card.a}`);
+    state.flash.penalty = penalty;
     beep(300, 0.2);
     nextCard();
   },

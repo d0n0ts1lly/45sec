@@ -48,6 +48,11 @@
     return { ...theme, cards };
   };
 
+  const shapes = list => list.split('|').map(s => {
+    const [code, a] = s.split(':');
+    return { a, img: `https://cdn.jsdelivr.net/gh/djaiss/mapsicon@master/all/${code}/vector.svg` };
+  });
+
   window.THEMES = [
     { id: 'apps', name: 'Приложения', icon: 'mobile-screen', hint: 'Назови приложение или сервис по иконке', cards: icons(
       'telegram:Telegram|whatsapp:WhatsApp|instagram:Instagram|tiktok:TikTok|youtube:YouTube|spotify:Spotify|netflix:Netflix|twitch:Twitch|discord:Discord|snapchat:Snapchat:000000|pinterest:Pinterest|reddit:Reddit|x:X (Twitter)|facebook:Facebook|messenger:Messenger|viber:Viber|signal:Signal|wechat:WeChat|googlemaps:Google Карты|gmail:Gmail|googledrive:Google Диск|googlephotos:Google Фото|googletranslate:Google Переводчик|googlechrome:Google Chrome|safari:Safari|firefoxbrowser:Firefox|opera:Opera|duolingo:Duolingo|shazam:Shazam|soundcloud:SoundCloud|applemusic:Apple Music|airbnb:Airbnb|bookingdotcom:Booking|tripadvisor:Tripadvisor|waze:Waze|paypal:PayPal|revolut:Revolut|binance:Binance|steam:Steam|figma:Figma|notion:Notion|dropbox:Dropbox|github:GitHub|claude:Claude|tinder:Tinder|strava:Strava|trello:Trello|threads:Threads|glovo:Glovo:00A082|playstation:PlayStation|quora:Quora|tumblr:Tumblr|mastodon:Mastodon|bluesky:Bluesky|googleplay:Google Play|appstore:App Store|googlecalendar:Google Календарь|googlemeet:Google Meet|googlekeep:Google Keep|googleearth:Google Планета Земля|icloud:iCloud|evernote:Evernote|todoist:Todoist|asana:Asana|miro:Miro:050038|obsidian:Obsidian|1password:1Password|lastpass:LastPass|nordvpn:NordVPN|protonmail:Proton Mail|brave:Brave|torbrowser:Tor|vivaldi:Vivaldi|bitcoin:Bitcoin|cashapp:Cash App|khanacademy:Khan Academy|coursera:Coursera|udemy:Udemy|kahoot:Kahoot|quizlet:Quizlet|deliveroo:Deliveroo|instacart:Instacart|fitbit:Fitbit|ubisoft:Ubisoft|riotgames:Riot Games|valorant:Valorant|leagueoflegends:League of Legends|vlcmediaplayer:VLC|obsstudio:OBS Studio|behance:Behance|dribbble:Dribbble|patreon:Patreon|stackoverflow:Stack Overflow|replit:Replit|lichess:Lichess|chessdotcom:Chess.com|applepodcasts:Apple Подкасты|audible:Audible|crunchyroll:Crunchyroll|paramountplus:Paramount+|mega:MEGA') },
@@ -79,5 +84,11 @@
     { id: 'food', name: 'Блюда', icon: 'utensils', hint: 'Назови блюдо по фото', cards: FOOD.map(([a, img]) => ({ a, img })) },
 
     { id: 'clubs', name: 'Футбольные клубы', icon: 'futbol', hint: 'Назови клуб по эмблеме', cards: CLUBS.map(([a, img]) => ({ a, img })) },
+    { id: 'fruits', name: 'Овощи, фрукты и ягоды', icon: 'apple-whole', hint: 'Что это?', cards: FRUITS.map(([a, img]) => ({ a, img })) },
+
+    { id: 'shapes', name: 'Силуэты стран', icon: 'earth-europe', hint: 'Назови страну по контуру', cards: shapes(
+      'ua:Украина|pl:Польша|de:Германия|fr:Франция|it:Италия|es:Испания|pt:Португалия|gb:Великобритания|us:США|ca:Канада|br:Бразилия|ar:Аргентина|mx:Мексика|jp:Япония|cn:Китай|kr:Южная Корея|in:Индия|tr:Турция|gr:Греция|se:Швеция|no:Норвегия|fi:Финляндия|dk:Дания|ch:Швейцария|at:Австрия|nl:Нидерланды|be:Бельгия|cz:Чехия|hu:Венгрия|ge:Грузия|il:Израиль|eg:Египет|za:ЮАР|au:Австралия|nz:Новая Зеландия|th:Таиланд|vn:Вьетнам|hr:Хорватия|ie:Ирландия|is:Исландия|cu:Куба|jm:Ямайка|ee:Эстония|lv:Латвия|lt:Литва|md:Молдова|ro:Румыния|bg:Болгария|rs:Сербия|sk:Словакия|si:Словения|al:Албания|cy:Кипр|am:Армения|az:Азербайджан|kz:Казахстан|uz:Узбекистан|sa:Саудовская Аравия|ae:ОАЭ|qa:Катар|ir:Иран|iq:Ирак|pk:Пакистан|bd:Бангладеш|np:Непал|lk:Шри-Ланка|id:Индонезия|my:Малайзия|sg:Сингапур|ph:Филиппины|ma:Марокко|tn:Тунис|dz:Алжир|ng:Нигерия|ke:Кения|et:Эфиопия|gh:Гана|sn:Сенегал|cm:Камерун|cl:Чили|co:Колумбия|pe:Перу|ve:Венесуэла|uy:Уругвай|py:Парагвай|bo:Боливия|ec:Эквадор|pa:Панама|cr:Коста-Рика|mn:Монголия|lu:Люксембург|mt:Мальта|me:Черногория|mk:Северная Македония|ba:Босния и Герцеговина') },
+
+    { id: 'places', name: 'Достопримечательности', icon: 'landmark', hint: 'Назови место', cards: PLACES.map(([a, img]) => ({ a, img })) },
   ];
 })();
